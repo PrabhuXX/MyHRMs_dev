@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">HRMS</string>
+    <string name="login_id">Login ID</string>
+    <string name="password">Password</string>
+    <string name="sign_in">Sign In</string>
+    <string name="welcome_role">Welcome, %s</string>
+    <string name="refresh">Refresh</string>
+    <string name="logout">Logout</string>
+    <string name="settings">Settings</string>
+    <string name="save">Save</string>
+    <string name="server_url_label">Server URL</string>
+    <string name="server_url_hint">https://your-server.com/hrms/api/v1</string>
+    <string name="test_connection">Test Connection</string>
+    <string name="err_enter_credentials">Please enter login ID and password</string>
+    <string name="err_invalid_credentials">Invalid login ID or password</string>
+    <string name="err_network">Network error: %s</string>
+    <string name="err_load_failed">Failed to load data (HTTP %d)</string>
+    <string name="err_server_url_required">Please enter a server URL</string>
+    <string name="err_invalid_url">Please enter a valid URL</string>
+    <string name="msg_server_saved">Server URL saved</string>
+    <string name="msg_testing">Testing connection…</string>
+    <string name="msg_server_reachable">Server is reachable</string>
+    <string name="msg_server_error">Server error (HTTP %d)</string>
+    <string name="msg_server_unreachable">Server unreachable: %s</string>
+</resources>

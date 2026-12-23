@@ -1,0 +1,83 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "HRMS REST API",
+    "version": "1.0.0",
+    "description": "Versioned API for HRMS records. The test schema is inferred from PHP source and is not a verified production database contract. HTTPS is required in deployment; CORS is disabled by default."
+  },
+  "servers": [{"url": "/api/v1"}],
+  "security": [{"BearerAuth": []}],
+  "tags": [
+    {"name": "Auth"}, {"name": "Employees"}, {"name": "Attendance"},
+    {"name": "Overtime"}, {"name": "Payroll"}, {"name": "Advances"},
+    {"name": "Designations"}, {"name": "Users"}, {"name": "Reference"}
+  ],
+  "paths": {
+    "/health": {"get": {"security": [], "tags": ["Auth"], "summary": "Health check", "responses": {"200": {"description": "API is running", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Health"}}}}}}},
+    "/auth/token": {"post": {"security": [], "tags": ["Auth"], "summary": "Issue a short-lived bearer token", "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LoginRequest"}}}}, "responses": {"200": {"description": "Token issued"}, "400": {"$ref": "#/components/responses/BadRequest"}, "401": {"$ref": "#/components/responses/Unauthorized"}, "429": {"$ref": "#/components/responses/RateLimited"}}}},
+    "/auth/revoke": {"post": {"tags": ["Auth"], "summary": "Revoke the presented bearer token", "responses": {"200": {"description": "Token revoked"}, "401": {"$ref": "#/components/responses/Unauthorized"}}}},
+    "/employees": {
+      "get": {"tags": ["Employees"], "summary": "List employees", "parameters": [{"name": "q", "in": "query", "schema": {"type": "string"}}, {"name": "limit", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 50}}, {"name": "offset", "in": "query", "schema": {"type": "integer", "minimum": 0, "default": 0}}], "responses": {"200": {"description": "Employee page"}, "401": {"$ref": "#/components/responses/Unauthorized"}, "403": {"$ref": "#/components/responses/Forbidden"}}},
+      "post": {"tags": ["Employees"], "summary": "Create an employee (admin or HR role)", "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/EmployeeInput"}}}}, "responses": {"201": {"description": "Employee created"}, "400": {"$ref": "#/components/responses/BadRequest"}, "401": {"$ref": "#/components/responses/Unauthorized"}, "403": {"$ref": "#/components/responses/Forbidden"}}}
+    },
+    "/employees/me": {
+      "get": {"tags": ["Employees"], "summary": "Read the authenticated user's own linked employee profile", "responses": {"200": {"description": "Own employee profile"}, "401": {"$ref": "#/components/responses/Unauthorized"}, "403": {"$ref": "#/components/responses/Forbidden"}, "404": {"$ref": "#/components/responses/NotFound"}}}
+    },
+    "/employees/{id}": {
+      "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "minimum": 1}}],
+      "get": {"tags": ["Employees"], "summary": "Read one employee; sensitive fields are role-filtered", "responses": {"200": {"description": "Employee"}, "404": {"$ref": "#/components/responses/NotFound"}}},
+      "patch": {"tags": ["Employees"], "summary": "Update employee fields", "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/EmployeeInput"}}}}, "responses": {"200": {"description": "Employee updated"}, "403": {"$ref": "#/components/responses/Forbidden"}}},
+      "delete": {"tags": ["Employees"], "summary": "Deactivate employee (soft delete)", "responses": {"200": {"description": "Employee deactivated"}, "404": {"$ref": "#/components/responses/NotFound"}}}
+    },
+    "/designations": {
+      "get": {"tags": ["Designations"], "summary": "List designations", "responses": {"200": {"description": "Designation list"}}},
+      "post": {"tags": ["Designations"], "summary": "Create designation (admin or HR role)", "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DesignationInput"}}}}, "responses": {"201": {"description": "Designation created"}}}
+    },
+    "/designations/{id}": {
+      "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "minimum": 1}}],
+      "patch": {"tags": ["Designations"], "summary": "Update designation", "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DesignationInput"}}}}, "responses": {"200": {"description": "Designation updated"}}},
+      "delete": {"tags": ["Designations"], "summary": "Deactivate designation", "responses": {"200": {"description": "Designation deactivated"}}}
+    },
+    "/principal-employers": {"get": {"tags": ["Reference"], "summary": "List active principal employers", "responses": {"200": {"description": "Principal employer list"}}}},
+    "/attendance": {
+      "get": {"tags": ["Attendance"], "summary": "List attendance by employee/date filters", "parameters": [{"name": "empid", "in": "query", "schema": {"type": "integer"}}, {"name": "from", "in": "query", "schema": {"type": "string", "format": "date"}}, {"name": "to", "in": "query", "schema": {"type": "string", "format": "date"}}], "responses": {"200": {"description": "Attendance records"}}},
+      "put": {"tags": ["Attendance"], "summary": "Create or replace one employee/date attendance record", "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AttendanceInput"}}}}, "responses": {"200": {"description": "Attendance saved"}, "400": {"$ref": "#/components/responses/BadRequest"}}}
+    },
+    "/overtime": {
+      "get": {"tags": ["Overtime"], "summary": "List daily overtime entries", "parameters": [{"name": "empid", "in": "query", "schema": {"type": "integer"}}, {"name": "from", "in": "query", "schema": {"type": "string", "format": "date"}}, {"name": "to", "in": "query", "schema": {"type": "string", "format": "date"}}], "responses": {"200": {"description": "Overtime entries"}}},
+      "put": {"tags": ["Overtime"], "summary": "Create or replace an overtime entry", "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/OvertimeInput"}}}}, "responses": {"200": {"description": "Overtime saved"}}}
+    },
+    "/payroll": {"get": {"tags": ["Payroll"], "summary": "Read saved payroll records; generation is intentionally not exposed until legacy formulas are verified", "parameters": [{"name": "month", "in": "query", "required": true, "schema": {"type": "integer", "minimum": 1, "maximum": 12}}, {"name": "year", "in": "query", "required": true, "schema": {"type": "integer", "minimum": 2000, "maximum": 2100}}], "responses": {"200": {"description": "Payroll records"}, "403": {"$ref": "#/components/responses/Forbidden"}}}},
+    "/advances": {
+      "get": {"tags": ["Advances"], "summary": "List employee advances", "parameters": [{"name": "empid", "in": "query", "schema": {"type": "integer"}}], "responses": {"200": {"description": "Advance records"}}},
+      "post": {"tags": ["Advances"], "summary": "Record an advance and update the employee balance atomically", "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AdvanceInput"}}}}, "responses": {"201": {"description": "Advance recorded"}}}
+    },
+    "/users": {
+      "get": {"tags": ["Users"], "summary": "List users without password fields", "responses": {"200": {"description": "User list"}, "403": {"$ref": "#/components/responses/Forbidden"}}},
+      "post": {"tags": ["Users"], "summary": "Create a user with a password hash (admin only)", "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UserInput"}}}}, "responses": {"201": {"description": "User created"}}}
+    },
+    "/users/{id}": {"parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "minimum": 1}}], "patch": {"tags": ["Users"], "summary": "Change user status or reset password (admin only)", "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UserUpdate"}}}}, "responses": {"200": {"description": "User updated"}}}}
+  },
+  "components": {
+    "securitySchemes": {"BearerAuth": {"type": "http", "scheme": "bearer", "bearerFormat": "opaque"}},
+    "schemas": {
+      "Health": {"type": "object", "properties": {"status": {"type": "string", "example": "ok"}}},
+      "LoginRequest": {"type": "object", "required": ["loginId", "password"], "properties": {"loginId": {"type": "string", "maxLength": 100}, "password": {"type": "string", "format": "password", "minLength": 1, "maxLength": 256}}},
+      "EmployeeInput": {"type": "object", "properties": {"Emp_Name": {"type": "string", "maxLength": 200}, "Designation_id": {"type": "integer"}, "PrincipalEmployers_id": {"type": "integer"}, "Gender": {"type": "string", "maxLength": 30}, "DOB": {"type": "string", "format": "date"}, "Contact1": {"type": "string", "maxLength": 40}, "Contact2": {"type": "string", "maxLength": 40}, "Email": {"type": "string", "format": "email", "maxLength": 200}, "Address": {"type": "string", "maxLength": 1000}, "EPFNO": {"type": "string", "maxLength": 100}, "ESINO": {"type": "string", "maxLength": 100}, "Accountno": {"type": "string", "maxLength": 100}, "IFSC": {"type": "string", "maxLength": 30}, "BankName": {"type": "string", "maxLength": 200}}},
+      "DesignationInput": {"type": "object", "properties": {"Designation": {"type": "string", "maxLength": 200}, "Basic": {"type": "number", "minimum": 0}, "NationalHoliday": {"type": "number", "minimum": 0}, "PaidLeave": {"type": "number", "minimum": 0}, "Bonus": {"type": "number", "minimum": 0}, "Fooding": {"type": "number", "minimum": 0}, "tiffin": {"type": "number", "minimum": 0}, "tea": {"type": "number", "minimum": 0}, "OverTime": {"type": "number", "minimum": 0}, "NA": {"type": "number", "minimum": 0}}},
+      "AttendanceInput": {"type": "object", "required": ["empid", "Date", "Status"], "properties": {"empid": {"type": "integer", "minimum": 1}, "Date": {"type": "string", "format": "date"}, "Status": {"type": "string", "enum": ["Present", "Absent", "Half Day", "Leave"]}, "OT_H": {"type": "integer", "minimum": 0, "maximum": 24}, "OT_M": {"type": "integer", "minimum": 0, "maximum": 59}, "NightShift": {"type": "string", "enum": ["Yes", "No"]}, "fd": {"type": "number", "minimum": 0}, "tiffin": {"type": "number", "minimum": 0}, "tea": {"type": "number", "minimum": 0}}},
+      "OvertimeInput": {"type": "object", "required": ["empid", "Date", "hours", "minutes"], "properties": {"empid": {"type": "integer", "minimum": 1}, "Date": {"type": "string", "format": "date"}, "hours": {"type": "integer", "minimum": 0, "maximum": 24}, "minutes": {"type": "integer", "minimum": 0, "maximum": 59}}},
+      "AdvanceInput": {"type": "object", "required": ["empid", "amount"], "properties": {"empid": {"type": "integer", "minimum": 1}, "amount": {"type": "number", "exclusiveMinimum": 0}, "note": {"type": "string", "maxLength": 500}}},
+      "UserInput": {"type": "object", "required": ["loginId", "password", "userType"], "properties": {"loginId": {"type": "string", "maxLength": 100}, "password": {"type": "string", "format": "password", "minLength": 12, "maxLength": 256}, "userType": {"type": "string", "enum": ["User", "HR", "Attendance", "Payroll", "Admin"]}}},
+      "UserUpdate": {"type": "object", "properties": {"status": {"type": "string", "enum": ["Active", "De-Active"]}, "password": {"type": "string", "format": "password", "minLength": 12, "maxLength": 256}}},
+      "Error": {"type": "object", "required": ["error"], "properties": {"error": {"type": "string"}, "requestId": {"type": "string"}}}
+    },
+    "responses": {
+      "BadRequest": {"description": "Invalid request", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+      "Unauthorized": {"description": "Missing or invalid bearer token or credentials", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+      "Forbidden": {"description": "Role is not permitted", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+      "NotFound": {"description": "Resource not found", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+      "RateLimited": {"description": "Too many authentication attempts", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+    }
+  }
+}
