@@ -1,0 +1,52 @@
+<style>
+     
+        .tblsalarislip
+        {
+            border-spacing: 0!important;
+            border-collapse: collapse!important;
+            width: 100%
+        }
+       
+         .tblsalarislip td
+         {
+             border: 1px solid #333333;
+             padding:3px 10px;
+             font-size:12px;
+
+         }
+         .amtdtls
+         {
+             padding-right:50px!important;
+         }
+
+
+
+          .tblattendancerpt
+        {
+            border-spacing: 0!important;
+            border-collapse: collapse!important;
+            width: 100%
+        }
+        .tblattendancerpt th
+         {
+             border: 1px solid #333333;
+             padding:3px 10px;
+             font-size:12px;
+             text-align: center;;
+
+         }
+         .tblattendancerpt td
+         {
+             border: 1px solid #333333;
+             padding:3px 10px;
+             font-size:12px;
+
+         }
+         .rpttblfooter
+         {
+            border: 0px none!important;
+            padding-top: 20px!important;
+            padding-bottom: 20px!important;
+         }
+        
+</style>

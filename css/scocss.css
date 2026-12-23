@@ -1,0 +1,123 @@
+﻿body {
+}
+::placeholder { /* Chrome, Firefox, Opera, Safari 10.1+ */
+  color: #777!important;
+  opacity: 1; /* Firefox */
+}
+
+:-ms-input-placeholder { /* Internet Explorer 10-11 */
+  color: #777!important;
+}
+#displayarea
+{
+    min-height: 450px!important;
+}
+::-ms-input-placeholder { /* Microsoft Edge */
+  color:#777!important;
+}
+.intputdiv
+{
+   padding:5px 15px;
+}
+.submitdiv
+{
+     padding:15px 15px;
+
+}
+.addnew
+{
+    position:fixed;
+    bottom:10px;
+    right:10px; 
+    height:45px;
+    width:45px;
+    border-radius:50%;
+    font-size:32px;
+    font-weight:bold;color:#ffffff;
+    background:#2b6ca3;
+    border: 1px solid #808080;
+    display:none;
+    
+    
+}
+.sallaryp
+{
+  padding: 5px 15px;
+}
+.scotxtbox
+{
+    border-top:none;
+    border-left:none;
+    border-right:none;
+    border-bottom:solid;
+    border-bottom-color:black;
+    border-bottom-width:1px;
+    width:100%;
+}
+.itemlist
+{
+    border: 1px solid #ddd;
+    padding: 5px;  
+    box-shadow: 0 2px 5px 0 rgb(0 0 0 / 16%), 0 2px 10px 0 rgb(0 0 0 / 12%);
+    margin-bottom:10px;
+}
+.itemobj
+{
+    font-size:11px;
+   
+}
+.itmlst
+{
+    padding:0px;
+
+}
+.pagetitle
+{
+    border-bottom-style: solid; 
+    border-bottom-width: 2px; 
+    border-bottom-color: #808080;
+    font-size:18px;
+    font-weight:700;
+    margin:5px 0px 20px 0px;
+}
+.respading
+{
+    padding :0px 15px;
+}
+#displayarea
+        {
+            display:block;
+        }
+        #inputarea
+        {
+            display:block;
+        }
+@media (max-width:650px) {
+     .respading
+{
+    padding :0px 0px!important;
+}
+     .intputdiv
+{
+   padding:5px 10px;
+}
+     .itemobj
+{
+    font-size:10px;
+   
+}
+
+
+    .addnew {
+        display:block;
+    }
+        #displayarea
+        {
+            display:block;
+        }
+        #inputarea
+        {
+            display:none;
+        }
+
+}
