@@ -1,0 +1,32 @@
+name: PHP API / Desktop App CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+env:
+  HRMS_API_DSN: sqlite::memory:
+  HRMS_API_DB_USER: ''
+  HRMS_API_DB_PASSWORD: ''
+  HRMS_API_REQUIRE_HTTPS: '0'
+  HRMS_API_CORS_ALLOW_ORIGIN: '*'
+
+jobs:
+  php-api-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo, pdo_sqlite, mbstring, hash
+          coverage: none
+
+      - name: Run PHP API security test suite
+        run: php tests/run.php
