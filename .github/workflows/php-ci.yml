@@ -6,12 +6,12 @@ on:
   pull_request:
     branches: [ main, master ]
 
-env:
-  HRMS_API_DSN: sqlite::memory:
-  HRMS_API_DB_USER: ''
-  HRMS_API_DB_PASSWORD: ''
-  HRMS_API_REQUIRE_HTTPS: '0'
-  HRMS_API_CORS_ALLOW_ORIGIN: '*'
+#env:
+  #HRMS_API_DSN: sqlite::memory:
+  #HRMS_API_DB_USER: ''
+  #HRMS_API_DB_PASSWORD: ''
+  #HRMS_API_REQUIRE_HTTPS: '0'
+  #HRMS_API_CORS_ALLOW_ORIGIN: '*'
 
 jobs:
   php-api-tests:
