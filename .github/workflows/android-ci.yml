@@ -60,7 +60,7 @@ jobs:
       - name: Build release APK
         run: ./android/gradlew :app:assembleRelease
         working-directory: android
-        env:
+        #env:
           # For release signing, these would be set via GitHub Secrets
           # SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           # SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
